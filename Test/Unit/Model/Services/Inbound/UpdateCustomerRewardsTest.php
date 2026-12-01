@@ -56,7 +56,10 @@ class UpdateCustomerRewardsTest extends TestCase
         );
     }
 
-    public function testExecuteSavesRewardsValuesAsCustomerAttributes(): void
+    /**
+     * @dataProvider pointsBalanceProvider
+     */
+    public function testExecuteSavesRewardsValuesAsCustomerAttributes(string $input, int $expectedBalance): void
     {
         $customerEmail = 'customer@example.com';
         $websiteId = 2;
@@ -67,15 +70,14 @@ class UpdateCustomerRewardsTest extends TestCase
             ->with($customerEmail, $websiteId)
             ->willReturn($customer);
 
+        $expectedAttributes = [
+            [CreateCustomerRewardsAttributes::TIER_ATTRIBUTE_CODE, 'Gold'],
+            [CreateCustomerRewardsAttributes::POINTS_BALANCE_ATTRIBUTE_CODE, $expectedBalance],
+        ];
         $customer->expects($this->exactly(2))
             ->method('setCustomAttribute')
             ->willReturnCallback(
-                static function (string $attributeCode, mixed $value) use ($customer): CustomerInterface {
-                    static $expectedAttributes = [
-                        [CreateCustomerRewardsAttributes::TIER_ATTRIBUTE_CODE, 'Gold'],
-                        [CreateCustomerRewardsAttributes::POINTS_BALANCE_ATTRIBUTE_CODE, '125.5'],
-                    ];
-
+                static function (string $attributeCode, mixed $value) use ($customer, &$expectedAttributes): CustomerInterface {
                     self::assertSame(array_shift($expectedAttributes), [$attributeCode, $value]);
 
                     return $customer;
@@ -95,7 +97,7 @@ class UpdateCustomerRewardsTest extends TestCase
             ->method('info')
             ->with(
                 'Bubblehouse: Customer rewards attributes updated for customer@example.com on website 2: '
-                . 'tier=Gold, points_balance=125.5.'
+                . sprintf('tier=Gold, points_balance=%d.', $expectedBalance)
             );
 
         $this->result->expects($this->once())
@@ -105,9 +107,25 @@ class UpdateCustomerRewardsTest extends TestCase
 
         self::assertSame(
             $this->result,
-            $this->updateCustomerRewards->execute($customerEmail, $websiteId, 'Gold', '125.5')
+            $this->updateCustomerRewards->execute($customerEmail, $websiteId, 'Gold', $input)
         );
         self::assertFalse($this->customerExportSuppressor->isSuppressed());
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function pointsBalanceProvider(): array
+    {
+        return [
+            'whole points' => ['50', 50],
+            'decimal zeros' => ['50.0000', 50],
+            'fraction truncated' => ['125.9', 125],
+            'negative fraction truncated toward zero' => ['-125.9', -125],
+            'zero' => ['0', 0],
+            'positive sign and leading zeros' => ['+00050.0000', 50],
+            'maximum legacy value' => ['99999999.9999', 99999999],
+        ];
     }
 
     public function testExecuteRejectsTierThatExceedsStorageLimit(): void

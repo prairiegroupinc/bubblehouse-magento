@@ -44,6 +44,7 @@ class UpdateCustomerRewards implements UpdateCustomerRewardsInterface
     {
         $this->validateTier($bhTier);
         $this->validatePointsBalance($bhPointsBalance);
+        $bhPointsBalance = (int) $bhPointsBalance;
 
         $customer = $this->customerRepository->get($customerEmail, $websiteId);
         $customer->setCustomAttribute(CreateCustomerRewardsAttributes::TIER_ATTRIBUTE_CODE, $bhTier);
@@ -82,7 +83,7 @@ class UpdateCustomerRewards implements UpdateCustomerRewardsInterface
     }
 
     /**
-     * Validate against the customer_entity_decimal DECIMAL(12,4) storage type.
+     * Validate legacy decimal payload limits before truncating to whole points.
      *
      * @param string $pointsBalance
      * @throws InputException

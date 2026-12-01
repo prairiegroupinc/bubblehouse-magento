@@ -53,7 +53,7 @@ class CreateCustomerRewardsAttributes implements DataPatchInterface
                 'position' => 1002,
             ],
             self::POINTS_BALANCE_ATTRIBUTE_CODE => [
-                'type' => 'decimal',
+                'type' => 'int',
                 'label' => 'BubbleHouse Points Balance',
                 'input' => 'text',
                 'position' => 1003,

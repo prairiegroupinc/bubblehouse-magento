@@ -96,7 +96,7 @@ resource, then send its access token as a bearer token over HTTPS:
 curl --request POST 'https://magento.example/rest/V1/bubblehouse/update-customer-attributes' \
     --header 'Authorization: Bearer <integration-access-token>' \
     --header 'Content-Type: application/json' \
-    --data '{"customer_email":"customer@example.com","website_id":2,"bh_tier":"Gold","bh_points_balance":125.5}'
+    --data '{"customer_email":"customer@example.com","website_id":2,"bh_tier":"Gold","bh_points_balance":125}'
 ```
 
 The request matches the Magento customer by `customer_email` and `website_id`, then saves `bh_tier` and
